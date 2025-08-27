@@ -1,4 +1,4 @@
-# Linux perf & Flame Graphs
+# Linux Perf & Flame Graphs
 
 This repository contains a script ``main.cpp`` written in C++.
 This script contain a simple implementation of matrix multiplication.
@@ -89,6 +89,9 @@ For example:
 
 
 ## Generating Flame Graphs
+
+Flame graphs were created by Brendan Gregg and he created a official [documentation](https://www.brendangregg.com/flamegraphs.html).
+
 
 As Flame Graphs are a tool for visualization of stack traces, 
 that can be generated from multiple different sources, 
