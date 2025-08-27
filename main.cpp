@@ -4,7 +4,7 @@
 #include <omp.h>  
 using namespace std;
 
-#define N 1500
+#define N 250
 #define R 10
 #define store false
 #define verify true
@@ -56,17 +56,17 @@ void multiplyMatricesSerialSum(int A[N][N], int B[N][N], int C[N][N]) {
 }
 
 void multiplyMatricesParallel(int A[N][N], int B[N][N], int C[N][N]) {
-  // #pragma omp parallel for collapse(2)
-  #pragma omp parallel for
-  for (int i = 0; i < N; i++) {
-    for (int j = 0; j < N; j++) {
-      int sum = 0;
-      for (int k = 0; k < N; k++) {
-        sum += A[i][k] * B[k][j];
-      }
-      C[i][j] = sum;
-    }
-  }
+   #pragma omp parallel for collapse(2)
+   // #pragma omp parallel for
+   for (int i = 0; i < N; i++) {
+     for (int j = 0; j < N; j++) {
+       int sum = 0;
+       for (int k = 0; k < N; k++) {
+         sum += A[i][k] * B[k][j];
+       }
+       C[i][j] = sum;
+     }
+   }
 }
 
 
@@ -84,26 +84,36 @@ bool verifyMatrix(int A[N][N], int expected[N][N]) {
   return isValid;
 }
 
-int main() {
+void initializeMatrices(int A[N][N], int B[N][N]) {
   srand(42);
-  printf("Hello world!\n");
-
   for (int i = 0; i < N; i++) {
     for (int j = 0; j < N; j++) {
       A[i][j] = rand() % R + 1;
       B[i][j] = rand() % R + 1;
     }
   }
+}
+
+int loadExpectedMatrix(int expected[N][N]) {
+  // load the matrix from a file
+  FILE *file = fopen("result.txt", "rb");
+  if (file == nullptr) {
+    std::cerr << "Error opening expected matrix file." << std::endl;
+    return 1;
+  }
+  fread(expected, sizeof(int), N * N, file);
+  fclose(file);
+  return 0;
+}
+
+int main() {
+
+  initializeMatrices(A, B);
 
   if constexpr (verify) {
-    // load the matrix from a file
-    FILE *file = fopen("result.txt", "rb");
-    if (file == nullptr) {
-      std::cerr << "Error opening expected matrix file." << std::endl;
+    if (loadExpectedMatrix(expected)) {
       return 1;
     }
-    fread(expected, sizeof(int), N * N, file);
-    fclose(file);
   }
 
   chrono::time_point<chrono::system_clock, chrono::system_clock::duration> start;
